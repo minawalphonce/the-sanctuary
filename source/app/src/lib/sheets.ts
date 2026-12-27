@@ -164,16 +164,48 @@ export async function batchUpdateRows(data: { range: string; row: (string | bool
   if (!res.ok) throw new Error(`Sheets batch update failed: ${res.status}`);
 }
 
+export class SheetRowNotFoundError extends Error {
+  constructor(tab: string, id: string) {
+    super(`${tab} row with id ${id} not found`);
+  }
+}
+
 // Looks up a row's 0-based data-row index by id, reading column A fresh.
-// Needed for tabs like `sessions` where soft-deleted rows are filtered out
-// of the in-memory array after loadAll(), so that array's position no
-// longer matches the sheet's actual row position — unlike members/followup,
-// which never filter and can safely use their array index directly.
+// Always use this to address an existing row: in-memory array positions drift
+// from the sheet when loadAll() skips blank rows, or when another admin
+// deletes or inserts a row after our last sync.
 export async function findRowIndexById(tab: string, id: string): Promise<number> {
   const [idRows] = await get([`${tab}!A2:A`]);
   const index = idRows.findIndex((r) => String(r[0] ?? "") === id);
-  if (index === -1) throw new Error(`${tab} row with id ${id} not found`);
+  if (index === -1) throw new SheetRowNotFoundError(tab, id);
   return index;
+}
+
+// Permanently removes the row with this id; rows below it shift up.
+export async function deleteRowById(tab: string, id: string): Promise<void> {
+  // Row deletion addresses tabs by numeric id rather than by name.
+  const metaRes = await fetchWithAuth(`${BASE}/${SHEET_ID}?fields=sheets.properties(sheetId,title)`);
+  if (!metaRes.ok) throw new Error(`Sheets read failed: ${metaRes.status}`);
+  const meta: { sheets: { properties: { sheetId: number; title: string } }[] } = await metaRes.json();
+  const sheet = meta.sheets.find((s) => s.properties.title === tab);
+  if (!sheet) throw new Error(`Sheet tab ${tab} not found`);
+
+  // Looked up last, so the row has the least time to move before the delete.
+  const startIndex = (await findRowIndexById(tab, id)) + 1; // 0-based, +1 for header row
+  const res = await fetchWithAuth(`${BASE}/${SHEET_ID}:batchUpdate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      requests: [
+        {
+          deleteDimension: {
+            range: { sheetId: sheet.properties.sheetId, dimension: "ROWS", startIndex, endIndex: startIndex + 1 },
+          },
+        },
+      ],
+    }),
+  });
+  if (!res.ok) throw new Error(`Sheets delete failed: ${res.status}`);
 }
 
 // --- Row parsers (row 0 is header, skip it) ---

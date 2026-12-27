@@ -456,6 +456,19 @@
         "gender": "الجنس مطلوب.",
         "fixFields": "يرجى تصحيح الحقول المميزة."
       },
+      "delete": {
+        "button": "حذف العضو",
+        "confirmTitle": "حذف {{name}}؟",
+        "confirmDescription": "سيتم حذف البيانات والصورة نهائيًا ولا يمكن التراجع عن ذلك. سيتم الاحتفاظ بسجلات الحضور والمتابعة السابقة.",
+        "cancel": "إلغاء",
+        "confirm": "حذف",
+        "deleting": "جارٍ الحذف...",
+        "toast": {
+          "deleted": "تم حذف العضو",
+          "deletedDescription": "تم حذف {{name}}.",
+          "error": "تعذّر حذف العضو"
+        }
+      },
       "toast": {
         "saved": "تم حفظ العضو",
         "memberFallback": "العضو",

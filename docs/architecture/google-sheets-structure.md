@@ -92,6 +92,11 @@ All youth members.
 | P | registered_date | ISO timestamp | Set by the app when the member is added |
 | Q | last_updated | ISO timestamp | Set by the app on every add/edit |
 
+- Deleting a member in the app permanently removes their row and photo, and sets
+  `to` on their current `assignments` row. Their `attendance`, `followups` and past
+  `assignments` rows stay, so those tabs can hold a `member_id` that no longer
+  exists here.
+
 ---
 
 ### `attendance`

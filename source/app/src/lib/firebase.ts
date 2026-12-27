@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
-import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
 
 let firebaseConfig: object;
 try {
@@ -35,4 +35,8 @@ export async function uploadMemberPhoto(memberId: string, file: File): Promise<s
     const photoRef = ref(storage, `member-photos/${memberId}`);
     await uploadBytes(photoRef, file);
     return getDownloadURL(photoRef);
+}
+
+export async function deleteMemberPhoto(memberId: string): Promise<void> {
+    await deleteObject(ref(storage, `member-photos/${memberId}`));
 }

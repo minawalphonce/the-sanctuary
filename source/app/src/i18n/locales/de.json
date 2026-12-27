@@ -424,6 +424,19 @@
         "gender": "Das Geschlecht ist erforderlich.",
         "fixFields": "Bitte korrigiere die markierten Felder."
       },
+      "delete": {
+        "button": "Mitglied löschen",
+        "confirmTitle": "{{name}} löschen?",
+        "confirmDescription": "Die Angaben und das Foto werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden. Bisherige Anwesenheits- und Nachverfolgungseinträge bleiben erhalten.",
+        "cancel": "Abbrechen",
+        "confirm": "Löschen",
+        "deleting": "Wird gelöscht...",
+        "toast": {
+          "deleted": "Mitglied gelöscht",
+          "deletedDescription": "{{name}} wurde gelöscht.",
+          "error": "Mitglied konnte nicht gelöscht werden"
+        }
+      },
       "toast": {
         "saved": "Mitglied gespeichert",
         "memberFallback": "Mitglied",

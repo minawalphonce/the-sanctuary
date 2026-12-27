@@ -424,6 +424,19 @@
         "gender": "Kön krävs.",
         "fixFields": "Rätta de markerade fälten."
       },
+      "delete": {
+        "button": "Ta bort medlem",
+        "confirmTitle": "Ta bort {{name}}?",
+        "confirmDescription": "Personens uppgifter och foto tas bort permanent. Det går inte att ångra. Tidigare närvaro och uppföljningar sparas.",
+        "cancel": "Avbryt",
+        "confirm": "Ta bort",
+        "deleting": "Tar bort...",
+        "toast": {
+          "deleted": "Medlemmen togs bort",
+          "deletedDescription": "{{name}} har tagits bort.",
+          "error": "Det gick inte att ta bort medlemmen"
+        }
+      },
       "toast": {
         "saved": "Medlemmen sparades",
         "memberFallback": "Medlem",

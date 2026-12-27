@@ -424,6 +424,19 @@
         "gender": "Gender is required.",
         "fixFields": "Please fix the highlighted fields."
       },
+      "delete": {
+        "button": "Delete Member",
+        "confirmTitle": "Delete {{name}}?",
+        "confirmDescription": "This permanently deletes their details and photo and can't be undone. Past attendance and follow-up records are kept.",
+        "cancel": "Cancel",
+        "confirm": "Delete",
+        "deleting": "Deleting...",
+        "toast": {
+          "deleted": "Member deleted",
+          "deletedDescription": "{{name}} has been deleted.",
+          "error": "Could not delete member"
+        }
+      },
       "toast": {
         "saved": "Member saved",
         "memberFallback": "Member",

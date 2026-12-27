@@ -1,8 +1,8 @@
 import { create } from "zustand";
 import { signOut } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { auth, deleteMemberPhoto } from "@/lib/firebase";
 import type { Admin, Assignment, Member, AttendanceRecord, FollowupRecord, SessionRecord, SheetData } from "@/lib/sheets";
-import { loadAll, upsertAdmin, appendRow, appendRows, updateRow, batchUpdateRows, findRowIndexById, SheetsAuthExpiredError } from "@/lib/sheets";
+import { loadAll, upsertAdmin, appendRow, appendRows, updateRow, batchUpdateRows, findRowIndexById, deleteRowById, SheetRowNotFoundError, SheetsAuthExpiredError } from "@/lib/sheets";
 import { currentAssignmentsByMember } from "@/lib/assignments";
 
 // The Sheets access token can't be silently refreshed (Google requires a
@@ -50,6 +50,9 @@ interface DataStore extends SyncMeta {
 
   appendMember: (record: Member) => Promise<void>;
   updateMember: (id: string, updated: Member) => Promise<void>;
+  // Permanently deletes the member's row and photo, and ends their current
+  // assignment. Attendance and follow-up rows stay, so past totals hold.
+  deleteMember: (id: string) => Promise<void>;
   appendAttendance: (record: AttendanceRecord) => Promise<void>;
   // Optimistic — the record shows immediately and is removed again (then the
   // promise rejects) if the write fails.
@@ -176,8 +179,7 @@ export const useDataStore = create<DataStore>((set, get) => ({
   },
 
   updateMember: async (id, updated) => {
-    const index = get().members.findIndex((m) => m.id === id);
-    if (index === -1) throw new Error(`Member ${id} not found`);
+    const index = await withExpiryHandling(() => findRowIndexById("members", id));
     const stamped: Member = { ...updated, last_updated: new Date().toISOString() };
     const sheetRow = index + 2; // +1 for 1-based, +1 for header row
     const range = `members!A${sheetRow}:Q${sheetRow}`;
@@ -202,6 +204,35 @@ export const useDataStore = create<DataStore>((set, get) => ({
     ];
     await withExpiryHandling(() => updateRow(range, row));
     set((s) => ({ members: s.members.map((m) => (m.id === id ? stamped : m)) }));
+  },
+
+  deleteMember: async (id) => {
+    const member = get().members.find((m) => m.id === id);
+    const openAssignments = get().assignments.filter((a) => a.member_id === id && !a.to);
+
+    try {
+      await withExpiryHandling(() => deleteRowById("members", id));
+    } catch (err) {
+      // Already gone from the sheet (e.g. another admin deleted them).
+      if (!(err instanceof SheetRowNotFoundError)) throw err;
+    }
+
+    const now = new Date().toISOString();
+    set((s) => ({
+      members: s.members.filter((m) => m.id !== id),
+      assignments: s.assignments.map((a) => (a.member_id === id && !a.to ? { ...a, to: now } : a)),
+    }));
+
+    // Best-effort cleanup: the member is already deleted, so a failure here
+    // must not be reported as a failed delete.
+    const cleanup = openAssignments.map(async (a) => {
+      const sheetRow = (await findRowIndexById("assignments", a.id)) + 2; // +1 for 1-based, +1 for header row
+      await updateRow(`assignments!F${sheetRow}`, [now]);
+    });
+    if (member?.photo_url) cleanup.push(deleteMemberPhoto(id));
+    for (const result of await Promise.allSettled(cleanup)) {
+      if (result.status === "rejected") console.warn("Member cleanup failed", result.reason);
+    }
   },
 
   appendAttendance: async (record) => {

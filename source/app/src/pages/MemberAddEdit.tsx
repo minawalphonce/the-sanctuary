@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router";
-import { X, IdCard, Contact, Share2, ShieldAlert, Save, Camera, User, Check, ChevronDown, Plus } from "lucide-react";
+import { X, IdCard, Contact, Share2, ShieldAlert, Save, Camera, User, Check, ChevronDown, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { formatDate } from "@/i18n/format";
@@ -8,6 +8,14 @@ import { uploadMemberPhoto } from "@/lib/firebase";
 import { useDataStore } from "@/store/data";
 import type { Member } from "@/lib/sheets";
 import { cn } from "@/lib/utils";
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
     Command,
@@ -133,6 +141,7 @@ export default function MemberAddEdit() {
     const members = useDataStore((s) => s.members);
     const appendMember = useDataStore((s) => s.appendMember);
     const updateMember = useDataStore((s) => s.updateMember);
+    const deleteMember = useDataStore((s) => s.deleteMember);
     const existingMember = useMemo(() => members.find((m) => m.id === id), [members, id]);
 
     const allGroups = useMemo(
@@ -155,6 +164,8 @@ export default function MemberAddEdit() {
     const [gender, setGender] = useState("");
     const [notes, setNotes] = useState("");
     const [saving, setSaving] = useState(false);
+    const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+    const [deleting, setDeleting] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [fieldErrors, setFieldErrors] = useState<FormErrors>({});
 
@@ -259,6 +270,25 @@ export default function MemberAddEdit() {
             });
         } finally {
             setSaving(false);
+        }
+    };
+
+    const onDelete = async () => {
+        if (!existingMember) return;
+        const { id: memberId, full_name: name } = existingMember;
+        setDeleting(true);
+        try {
+            await deleteMember(memberId);
+            toast.success(t("delete.toast.deleted"), {
+                description: t("delete.toast.deletedDescription", { name }),
+            });
+            navigate("/members", { replace: true });
+        } catch {
+            toast.error(t("delete.toast.error"), {
+                description: t("toast.errorDescription"),
+            });
+        } finally {
+            setDeleting(false);
         }
     };
 
@@ -505,6 +535,18 @@ export default function MemberAddEdit() {
                 </div>
 
                 {error && <p className="mt-6 text-ras-body-md text-ras-error">{error}</p>}
+
+                {existingMember && (
+                    <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => setConfirmDeleteOpen(true)}
+                        className="mt-8 flex w-full items-center justify-center gap-2 rounded-ras-xl border-2 border-ras-error py-3 text-ras-title-sm text-ras-error transition-all hover:bg-ras-error-container/20 active:scale-[0.98] disabled:opacity-60"
+                    >
+                        <Trash2 className="size-5" />
+                        {t("delete.button")}
+                    </button>
+                )}
             </main>
 
             {/* Fixed Footer */}
@@ -519,6 +561,37 @@ export default function MemberAddEdit() {
                     {saving ? t("saving") : isEdit ? t("saveChanges") : t("saveMember")}
                 </button>
             </div>
+
+            <Dialog open={confirmDeleteOpen} onOpenChange={(open) => !deleting && setConfirmDeleteOpen(open)}>
+                <DialogContent showCloseButton={false} className="gap-ras-section rounded-ras-xl bg-ras-surface p-ras-section">
+                    <DialogHeader>
+                        <DialogTitle className="text-ras-headline-md text-ras-primary">
+                            {t("delete.confirmTitle", { name: existingMember?.full_name })}
+                        </DialogTitle>
+                        <DialogDescription className="text-ras-body-md text-ras-on-surface-variant">
+                            {t("delete.confirmDescription")}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter className="mx-0 mb-0 flex-row gap-3 border-none bg-transparent p-0">
+                        <button
+                            type="button"
+                            disabled={deleting}
+                            onClick={() => setConfirmDeleteOpen(false)}
+                            className="h-12 flex-1 rounded-ras-xl border border-ras-outline-variant text-ras-body-md text-ras-on-surface transition-colors hover:bg-ras-surface-container-low disabled:opacity-60"
+                        >
+                            {t("delete.cancel")}
+                        </button>
+                        <button
+                            type="button"
+                            disabled={deleting}
+                            onClick={onDelete}
+                            className="h-12 flex-1 rounded-ras-xl bg-ras-error text-ras-title-sm text-ras-on-error transition-transform active:scale-95 disabled:opacity-60"
+                        >
+                            {deleting ? t("delete.deleting") : t("delete.confirm")}
+                        </button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }

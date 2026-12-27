@@ -424,6 +424,19 @@
         "gender": "Il sesso è obbligatorio.",
         "fixFields": "Correggi i campi evidenziati."
       },
+      "delete": {
+        "button": "Elimina membro",
+        "confirmTitle": "Eliminare {{name}}?",
+        "confirmDescription": "I dati e la foto verranno eliminati definitivamente. L'operazione non può essere annullata. Le presenze e i contatti passati vengono conservati.",
+        "cancel": "Annulla",
+        "confirm": "Elimina",
+        "deleting": "Eliminazione...",
+        "toast": {
+          "deleted": "Membro eliminato",
+          "deletedDescription": "{{name}} è stato eliminato.",
+          "error": "Impossibile eliminare il membro"
+        }
+      },
       "toast": {
         "saved": "Membro salvato",
         "memberFallback": "Membro",

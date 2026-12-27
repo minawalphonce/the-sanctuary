@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { signInWithRedirect } from "firebase/auth";
+import { signInWithPopup, signInWithRedirect } from "firebase/auth";
 import { auth, googleProvider } from "@/lib/firebase";
+import { getGoogleAccessTokenFromResult, setGoogleAccessToken } from "@/lib/sheets";
 import { Button } from "@/components/ui/button";
 
 export default function Login({ initialError }: { initialError?: string | null }) {
@@ -16,6 +17,18 @@ export default function Login({ initialError }: { initialError?: string | null }
         setError(null);
         setLoading(true);
         try {
+            if (import.meta.env.DEV) {
+                // In local dev, authDomain can't match window.location.host
+                // (Vite doesn't serve /__/auth/handler), so a redirect bounces
+                // through the production authDomain and the result never makes
+                // it back across origins. signInWithPopup avoids that handler
+                // round-trip entirely and resolves right here.
+                const result = await signInWithPopup(auth, googleProvider);
+                const token = getGoogleAccessTokenFromResult(result);
+                if (token) setGoogleAccessToken(token);
+                setLoading(false);
+                return;
+            }
             // Leaves the app; App.tsx picks up the result (user + Sheets
             // token) via getRedirectResult when Google sends the user back.
             await signInWithRedirect(auth, googleProvider);
