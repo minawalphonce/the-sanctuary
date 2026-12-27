@@ -56,7 +56,8 @@
       "fallbackName": "Admin"
     },
     "memberCaption": {
-      "age": "{{age}} J."
+      "age": "{{age}} J.",
+      "turns": "wird {{age}}"
     }
   },
   "profile": {
@@ -121,6 +122,11 @@
       "special": {
         "title": "Nächstes Sondertreffen",
         "empty": "Keine Sondertreffen geplant."
+      },
+      "birthdays": {
+        "title": "Geburtstage diese Woche",
+        "today": "Heute",
+        "empty": "Keine Geburtstage diese Woche."
       }
     }
   },
@@ -155,7 +161,7 @@
         "other": "Sonstiges"
       },
       "reasons": {
-        "birthday": "Geburtstag {{weekday}}",
+        "birthday": "Geburtstag {{date}}",
         "assignedNotContacted": "Zugewiesen {{date}} · noch nicht kontaktiert",
         "notContacted": "Noch nicht kontaktiert",
         "missedAfterComing": "Zugesagt am {{coming}} — {{missed}} verpasst",
@@ -324,7 +330,15 @@
         "nameAz": "Name A–Z"
       },
       "apply": "Filter anwenden",
-      "reset": "Alle Filter zurücksetzen"
+      "reset": "Alle Filter zurücksetzen",
+      "birthday": {
+        "title": "Geburtstage",
+        "week": "Diese Woche",
+        "month": "Dieser Monat",
+        "custom": "Zeitraum",
+        "from": "Von",
+        "to": "Bis"
+      }
     },
     "profile": {
       "notFound": "Mitglied nicht gefunden.",

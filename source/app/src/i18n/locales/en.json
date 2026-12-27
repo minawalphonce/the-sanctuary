@@ -56,7 +56,8 @@
       "fallbackName": "Admin"
     },
     "memberCaption": {
-      "age": "{{age}}y"
+      "age": "{{age}}y",
+      "turns": "turns {{age}}"
     }
   },
   "profile": {
@@ -121,6 +122,11 @@
       "special": {
         "title": "Upcoming Special Session",
         "empty": "No special sessions scheduled."
+      },
+      "birthdays": {
+        "title": "Birthdays This Week",
+        "today": "Today",
+        "empty": "No birthdays this week."
       }
     }
   },
@@ -155,7 +161,7 @@
         "other": "Other"
       },
       "reasons": {
-        "birthday": "Birthday {{weekday}}",
+        "birthday": "Birthday {{date}}",
         "assignedNotContacted": "Assigned {{date}} · not contacted yet",
         "notContacted": "Not contacted yet",
         "missedAfterComing": "Said coming {{coming}} — missed {{missed}}",
@@ -324,7 +330,15 @@
         "nameAz": "Name A-Z"
       },
       "apply": "Apply Filters",
-      "reset": "Reset All Filters"
+      "reset": "Reset All Filters",
+      "birthday": {
+        "title": "Birthdays",
+        "week": "This week",
+        "month": "This month",
+        "custom": "Custom",
+        "from": "From",
+        "to": "To"
+      }
     },
     "profile": {
       "notFound": "Member not found.",

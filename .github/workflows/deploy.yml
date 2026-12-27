@@ -34,6 +34,8 @@ jobs:
           VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
           VITE_SHEET_ID: ${{ secrets.VITE_SHEET_ID }}
           VITE_ORG_NAME: ${{ secrets.VITE_ORG_NAME }}
+          # Optional repository variable; the app uses Saturday when it's empty.
+          VITE_REGULAR_SESSION_WEEKDAY: ${{ vars.VITE_REGULAR_SESSION_WEEKDAY }}
         run: npm run build
 
       - name: Deploy to Firebase

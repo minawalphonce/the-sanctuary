@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Dumbbell, ArrowUpDown, Check, Ban, ArrowDownAZ } from "lucide-react";
+import { Dumbbell, ArrowUpDown, Check, Ban, ArrowDownAZ, Cake } from "lucide-react";
 import {
     Sheet,
     SheetContent,
@@ -8,6 +8,9 @@ import {
     SheetFooter,
 } from "@/components/ui/sheet";
 import { useDirection } from "@/components/ui/direction";
+import { FilterChip } from "@/components/FilterChip";
+import { formatDateRange } from "@/i18n/format";
+import { birthdayRange, toIsoDate, type BirthdayFilter, type BirthdayPeriod } from "@/lib/birthdays";
 import { cn } from "@/lib/utils";
 
 export type StatusFilter = "active" | "inactive";
@@ -18,13 +21,17 @@ export interface MemberFilters {
     status: StatusFilter;
     sort: SortOption;
     unassignedOnly: boolean;
+    birthday: BirthdayFilter;
 }
+
+const BIRTHDAY_PERIODS: BirthdayPeriod[] = ["week", "month", "custom"];
 
 const DEFAULT_MEMBER_FILTERS: MemberFilters = {
     groups: [],
     status: "active",
     sort: "name-az",
     unassignedOnly: false,
+    birthday: { period: null, from: "", to: "" },
 };
 
 interface MemberFilterSheetProps {
@@ -54,6 +61,20 @@ export function MemberFilterSheet({
     const setStatus = (status: StatusFilter) => onApply({ ...filters, status });
     const setSort = (sort: SortOption) => onApply({ ...filters, sort });
 
+    const birthday = filters.birthday;
+    const birthdayDates = birthdayRange(birthday);
+    const setBirthday = (next: Partial<BirthdayFilter>) =>
+        onApply({ ...filters, birthday: { ...birthday, ...next } });
+
+    // Tapping the selected period clears it. Custom starts at the next 30 days.
+    const togglePeriod = (period: BirthdayPeriod) => {
+        if (birthday.period === period) return setBirthday({ period: null });
+        if (period !== "custom" || (birthday.from && birthday.to)) return setBirthday({ period });
+        const today = new Date();
+        const end = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 30);
+        setBirthday({ period, from: toIsoDate(today), to: toIsoDate(end) });
+    };
+
     const reset = () => onApply(DEFAULT_MEMBER_FILTERS);
 
     return (
@@ -70,6 +91,50 @@ export function MemberFilterSheet({
                 </SheetHeader>
 
                 <div className="flex-1 space-y-8 overflow-y-auto px-ras-edge py-ras-section">
+                    {/* Birthdays */}
+                    <section className="space-y-ras-stack">
+                        <div className="mb-2 flex items-center gap-2">
+                            <Cake className="size-5 text-ras-secondary" />
+                            <h3 className="text-ras-label-caps text-ras-secondary">
+                                {t("birthday.title")}
+                            </h3>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                            {BIRTHDAY_PERIODS.map((period) => (
+                                <FilterChip
+                                    key={period}
+                                    active={birthday.period === period}
+                                    onClick={() => togglePeriod(period)}
+                                >
+                                    {t(`birthday.${period}`)}
+                                </FilterChip>
+                            ))}
+                        </div>
+                        {birthday.period === "custom" ? (
+                            <div className="space-y-3">
+                                {(["from", "to"] as const).map((field) => (
+                                    <label key={field} className="block space-y-1">
+                                        <span className="text-ras-caption text-ras-on-surface-variant">
+                                            {t(`birthday.${field}`)}
+                                        </span>
+                                        <input
+                                            type="date"
+                                            value={birthday[field]}
+                                            onChange={(e) => setBirthday({ [field]: e.target.value })}
+                                            className="w-full rounded-ras-lg border border-ras-outline-variant bg-ras-surface-container-low p-3 text-ras-body-md text-ras-on-surface outline-none transition-colors focus:border-ras-secondary focus:ring-1 focus:ring-ras-secondary"
+                                        />
+                                    </label>
+                                ))}
+                            </div>
+                        ) : (
+                            birthdayDates && (
+                                <p className="text-ras-caption text-ras-on-surface-variant">
+                                    {formatDateRange(birthdayDates.from, birthdayDates.to)}
+                                </p>
+                            )
+                        )}
+                    </section>
+
                     {/* Class */}
                     <section className="space-y-ras-stack">
                         <div className="mb-2 flex items-center gap-2">

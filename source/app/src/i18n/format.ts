@@ -17,6 +17,15 @@ export function formatDate(
     return new Intl.DateTimeFormat(intlLocale(), options).format(new Date(value));
 }
 
+// "27 Dec 2026 – 3 Jan 2027", collapsing whatever the two dates share.
+export function formatDateRange(
+    from: Date,
+    to: Date,
+    options: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" },
+): string {
+    return new Intl.DateTimeFormat(intlLocale(), options).formatRange(from, to);
+}
+
 export function formatTime(
     value: Date | string | number,
     options: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" },

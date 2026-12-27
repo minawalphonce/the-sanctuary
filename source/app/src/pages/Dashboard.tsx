@@ -2,12 +2,14 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { useTranslation } from "react-i18next";
-import { Phone, MessageCircle } from "lucide-react";
+import { Cake, Phone, MessageCircle } from "lucide-react";
 import { auth } from "@/lib/firebase";
 import { useDataStore } from "@/store/data";
 import type { Member } from "@/lib/sheets";
 import { formatDdMmYyyy, parseDdMmYyyy } from "@/lib/member";
 import { initials, avatarPalette, whatsappHref } from "@/lib/member";
+import { formatDate } from "@/i18n/format";
+import { birthdaysInRange, currentWeekRange, turnsAge } from "@/lib/birthdays";
 import { cn } from "@/lib/utils";
 
 const DASHBOARD_TOP_X = Number(import.meta.env.VITE_DASHBOARD_TOP_X as string) || 5;
@@ -165,6 +167,12 @@ export default function Dashboard() {
         return attendance.filter((a) => a.date === statusSession.session.date && a.present).length;
     }, [attendance, statusSession]);
 
+    // Section 3: active members with a birthday this week (session day to session day).
+    const weekBirthdays = useMemo(
+        () => birthdaysInRange(members.filter((m) => m.active), currentWeekRange()),
+        [members]
+    );
+
     const visibleMembers = assignedMembers.length > 0
         ? assignedMembers.slice(0, DASHBOARD_MAX_ROWS).map((member) => ({ member, subtitle: member.group || "—" }))
         : mostMissedMembers.slice(0, DASHBOARD_MAX_ROWS).map(({ member, consecutiveMissed }) => ({
@@ -216,6 +224,37 @@ export default function Dashboard() {
                     </div>
                 </section>
             )}
+
+            <section className="space-y-3">
+                <h2 className="flex items-center gap-2 text-ras-title-sm text-ras-primary">
+                    <Cake className="size-5 text-ras-secondary" />
+                    {t("birthdays.title")}
+                </h2>
+                <div className="overflow-hidden rounded-ras-xl border border-ras-outline-variant bg-ras-surface-container-lowest">
+                    {weekBirthdays.length > 0 ? (
+                        <div className="divide-y divide-ras-outline-variant">
+                            {weekBirthdays.map(({ member, date, age }) => (
+                                <MemberRow
+                                    key={member.id}
+                                    member={member}
+                                    subtitle={[
+                                        dateValueFromDate(date) === todayValue()
+                                            ? t("birthdays.today")
+                                            : formatDate(date, { weekday: "short", day: "numeric", month: "short" }),
+                                        turnsAge(age),
+                                    ]
+                                        .filter(Boolean)
+                                        .join(" • ")}
+                                />
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="p-4 text-center text-ras-caption text-ras-on-surface-variant">
+                            {t("birthdays.empty")}
+                        </p>
+                    )}
+                </div>
+            </section>
         </div>
     );
 }

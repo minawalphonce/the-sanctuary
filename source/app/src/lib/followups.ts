@@ -3,6 +3,7 @@
 
 import { MessageSquareText, Phone, Users, type LucideIcon } from "lucide-react";
 import type { Assignment, AttendanceRecord, FollowupOutcome, FollowupRecord, FollowupType, Member, SessionRecord } from "@/lib/sheets";
+import { birthdaysInRange, currentWeekRange } from "@/lib/birthdays";
 import { parseDdMmYyyy } from "@/lib/member";
 import { formatDate, formatRelativeDays } from "@/i18n/format";
 
@@ -97,16 +98,11 @@ function daysAgo(v: number, today: Date): string {
     return formatRelativeDays(days);
 }
 
-// Weekday name if the member's birthday falls Monday–Sunday of `today`'s week.
-function birthdayThisWeek(dateOfBirth: string, today: Date): string | null {
-    const dob = parseDdMmYyyy(dateOfBirth);
-    if (!dob) return null;
-    const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7));
-    for (let i = 0; i < 7; i++) {
-        const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
-        if (d.getMonth() + 1 === dob.month && d.getDate() === dob.day) return formatDate(d, { weekday: "long" });
-    }
-    return null;
+// "Saturday 2 Jan" if the member's birthday falls in the current birthday week.
+// Dated because that week starts and ends on the same weekday.
+function birthdayThisWeek(member: Member, today: Date): string | null {
+    const [birthday] = birthdaysInRange([member], currentWeekRange(today));
+    return birthday ? formatDate(birthday.date, { weekday: "long", day: "numeric", month: "short" }) : null;
 }
 
 // Where a member sits in My follow-ups, and why. Pure so the dashboard can
@@ -125,9 +121,9 @@ export function followupPriority(
     const base = { latest, lastContactValue };
 
     // 1. Birthday this week
-    const birthday = birthdayThisWeek(member.date_of_birth, today);
+    const birthday = birthdayThisWeek(member, today);
     if (birthday) {
-        return { ...base, group: "birthday", chipKey: "chips.birthday", reasonKey: "reasons.birthday", reasonParams: { weekday: birthday } };
+        return { ...base, group: "birthday", chipKey: "chips.birthday", reasonKey: "reasons.birthday", reasonParams: { date: birthday } };
     }
 
     // 2. Not contacted since the current assignment started

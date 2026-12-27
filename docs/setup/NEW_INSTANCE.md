@@ -107,7 +107,7 @@ These are compiled into the build, so they must be set before you build. Never c
 Optional settings (the defaults are used if you leave them out):
 
 ```bash
-VITE_REGULAR_SESSION_WEEKDAY=saturday   # day your regular session happens
+VITE_REGULAR_SESSION_WEEKDAY=saturday   # day your regular session happens; birthday weeks start on it too
 VITE_DASHBOARD_TOP_X=5                  # dashboard fallback list: top X members...
 VITE_DASHBOARD_LAST_Y=8                 # ...missing the most of the last Y sessions
 ```
@@ -169,6 +169,9 @@ repo, add these repository secrets: `VITE_FIREBASE_PROJECT_ID`, `VITE_SHEET_ID`,
 `VITE_ORG_NAME`, and `FIREBASE_SERVICE_ACCOUNT` (the JSON key of a Firebase service
 account for your project). Add them under GitHub → Settings → Secrets and variables →
 Actions.
+
+If your regular session isn't on Saturday, also add `VITE_REGULAR_SESSION_WEEKDAY` (for
+example `sunday`) on the **Variables** tab of the same page.
 
 ## Troubleshooting
 

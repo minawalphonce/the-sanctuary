@@ -1,9 +1,9 @@
 // The weekday the regular session ("Lesson") recurs on, configured via
 // VITE_REGULAR_SESSION_WEEKDAY (0=Sunday ... 6=Saturday). Defaults to
-// Saturday if unset/invalid.
+// Saturday if unset/invalid. The birthday week (lib/birthdays) starts on it too.
 const WEEKDAY_NAMES = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 
-function regularSessionWeekday(): number {
+export function regularSessionWeekday(): number {
     const raw = (import.meta.env.VITE_REGULAR_SESSION_WEEKDAY as string | undefined)?.trim().toLowerCase();
     if (!raw) return 6;
     const byName = WEEKDAY_NAMES.indexOf(raw);

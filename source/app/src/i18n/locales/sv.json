@@ -56,7 +56,8 @@
       "fallbackName": "Admin"
     },
     "memberCaption": {
-      "age": "{{age}} år"
+      "age": "{{age}} år",
+      "turns": "fyller {{age}} år"
     }
   },
   "profile": {
@@ -121,6 +122,11 @@
       "special": {
         "title": "Kommande specialträff",
         "empty": "Inga specialträffar planerade."
+      },
+      "birthdays": {
+        "title": "Födelsedagar den här veckan",
+        "today": "Idag",
+        "empty": "Inga födelsedagar den här veckan."
       }
     }
   },
@@ -155,7 +161,7 @@
         "other": "Övrigt"
       },
       "reasons": {
-        "birthday": "Födelsedag {{weekday}}",
+        "birthday": "Födelsedag {{date}}",
         "assignedNotContacted": "Tilldelad {{date}} · inte kontaktad ännu",
         "notContacted": "Inte kontaktad ännu",
         "missedAfterComing": "Sa att de kommer {{coming}} — missade {{missed}}",
@@ -324,7 +330,15 @@
         "nameAz": "Namn A–Ö"
       },
       "apply": "Använd filter",
-      "reset": "Återställ alla filter"
+      "reset": "Återställ alla filter",
+      "birthday": {
+        "title": "Födelsedagar",
+        "week": "Den här veckan",
+        "month": "Den här månaden",
+        "custom": "Anpassat",
+        "from": "Från",
+        "to": "Till"
+      }
     },
     "profile": {
       "notFound": "Medlemmen hittades inte.",
